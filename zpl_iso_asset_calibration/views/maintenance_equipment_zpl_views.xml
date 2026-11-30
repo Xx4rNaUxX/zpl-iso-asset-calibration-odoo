@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extend Equipment Form with ISO 9001 Calibration & Direct Zebra ZPL II Tab -->
+    <record id="hr_equipment_view_form_zpl_iso" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.zpl.iso</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/div[hasclass('oe_button_box')]" position="inside">
+                <button name="action_download_zpl_label"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-barcode"
+                        string="Download .ZPL"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="ISO 9001 &amp; Zebra ZPL II" name="iso_zpl_tab">
+                    <group>
+                        <group string="ISO 9001 Calibration &amp; Audit">
+                            <field name="x_asset_tag" placeholder="e.g. AST-LAB-0042"/>
+                            <field name="x_compliance_status" widget="badge"
+                                   decoration-success="x_compliance_status == 'compliant'"
+                                   decoration-warning="x_compliance_status == 'due_soon'"
+                                   decoration-danger="x_compliance_status == 'expired'"/>
+                            <field name="x_last_calibration_date"/>
+                            <field name="x_calibration_interval_days"/>
+                            <field name="x_next_calibration_date"/>
+                            <field name="x_certificate_ref" placeholder="ISO-CAL-2026-991"/>
+                            <field name="x_audit_sha256" readonly="1"/>
+                        </group>
+                        <group string="Zebra ZPL II Thermal Printer Studio">
+                            <field name="x_label_size"/>
+                            <field name="x_label_dpi"/>
+                            <field name="x_zpl_preview" readonly="1" widget="text"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extend Equipment List View (Odoo 18 <list>) with Compliance Badge -->
+    <record id="hr_equipment_view_list_zpl_iso" model="ir.ui.view">
+        <field name="name">maintenance.equipment.list.zpl.iso</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='serial_no']" position="after">
+                <field name="x_asset_tag" optional="show"/>
+                <field name="x_next_calibration_date" optional="show"/>
+                <field name="x_compliance_status" widget="badge" optional="show"
+                       decoration-success="x_compliance_status == 'compliant'"
+                       decoration-warning="x_compliance_status == 'due_soon'"
+                       decoration-danger="x_compliance_status == 'expired'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Batch Server Action in List View Action Menu: Download Batch .ZPL Roll -->
+    <record id="action_batch_download_equipment_zpl" model="ir.actions.server">
+        <field name="name">Download Batch Zebra .ZPL Labels</field>
+        <field name="model_id" ref="maintenance.model_maintenance_equipment"/>
+        <field name="binding_model_id" ref="maintenance.model_maintenance_equipment"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_download_zpl_label()</field>
+    </record>
+</odoo>
